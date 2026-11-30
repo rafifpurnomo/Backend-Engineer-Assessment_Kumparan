@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+
+bin/
+tmp/
+coverage.out
+
+vendor/
+.idea/
+.vscode/
+
+.DS_Store
