@@ -26,13 +26,13 @@ func NewArticleService(articleRepo *repo.ArticleRepository, authorRepo *repo.Aut
 }
 
 // Create New Article
-func (s *ArticleService) CreateArticle(ctx context.Context, title string, body string, authorName string) (*res.ArticleResponse, error) {
-	authorName = strings.TrimSpace(authorName)
+func (s *ArticleService) CreateArticle(ctx context.Context, authorId string, title string, body string) (*res.ArticleResponse, error) {
+	authorId = strings.TrimSpace(authorId)
 	title = strings.TrimSpace(title)
 	body = strings.TrimSpace(body)
 
-	if authorName == "" {
-		return nil, fmt.Errorf("nama author tidak boleh kosong")
+	if authorId == "" {
+		return nil, fmt.Errorf("ID author tidak boleh kosong")
 	}
 
 	if title == "" {
@@ -43,13 +43,13 @@ func (s *ArticleService) CreateArticle(ctx context.Context, title string, body s
 		return nil, fmt.Errorf("isi artikel tidak boleh kosong")
 	}
 
-	author, err := s.authorRepo.GetByName(ctx, authorName)
+	author, err := s.authorRepo.GetByID(ctx, authorId)
 	if err != nil {
 		return nil, err
 	}
 
 	if author == nil {
-		return nil, fmt.Errorf("author dengan nama '%s' tidak ditemukan", authorName)
+		return nil, fmt.Errorf("author dengan ID '%s' tidak ditemukan", authorId)
 	}
 
 	article := &models.Article{
@@ -82,7 +82,7 @@ func (s *ArticleService) GetArticles(
 	authorName string,
 	page int,
 	limit int,
-) ([]res.ArticleResponse, error) {
+) ([]res.ArticleResponse, int64, error) {
 
 	if page < 1 {
 		page = 1
@@ -96,30 +96,81 @@ func (s *ArticleService) GetArticles(
 		limit = 100
 	}
 
-	var authorID string
-
+	query = strings.TrimSpace(query)
 	authorName = strings.TrimSpace(authorName)
 
-	if authorName != "" {
-		author, err := s.authorRepo.GetByName(ctx, authorName)
-		if err != nil {
-			return nil, err
-		}
-
-		if author == nil {
-			return []res.ArticleResponse{}, nil
-		}
-
-		authorID = author.ID
+	// Hitung seluruh artikel berdasarkan filter
+	totalData, err := s.ArticleRepo.Count(
+		ctx,
+		query,
+		authorName,
+	)
+	if err != nil {
+		return nil, 0, err
 	}
 
 	offset := (page - 1) * limit
 
-	return s.ArticleRepo.GetAll(
+	// Ambil artikel sesuai halaman
+	articles, err := s.ArticleRepo.GetAll(
 		ctx,
-		strings.TrimSpace(query),
-		authorID,
+		query,
+		authorName,
 		limit,
 		offset,
 	)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return articles, totalData, nil
+}
+
+// Get by id
+func (s *ArticleService) GetArticleByID(ctx context.Context, id string) (*res.ArticleResponse, error) {
+	if id == "" {
+		return nil, fmt.Errorf("ID artikel tidak boleh kosong")
+	}
+
+	article, err := s.ArticleRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if article == nil {
+		return nil, fmt.Errorf("artikel dengan ID '%s' tidak ditemukan", id)
+	}
+
+	return article, nil
+}
+
+// UpdateArticle memperbarui artikel berdasarkan ID.
+func (s *ArticleService) UpdateArticle(ctx context.Context, id string, title string, body string) (*res.ArticleResponse, error) {
+	if id == "" {
+		return nil, fmt.Errorf("ID artikel tidak boleh kosong")
+	}
+
+	if title == "" {
+		return nil, fmt.Errorf("judul artikel tidak boleh kosong")
+	}
+
+	if body == "" {
+		return nil, fmt.Errorf("isi artikel tidak boleh kosong")
+	}
+
+	err := s.ArticleRepo.EditArticle(ctx, id, title, body)
+	if err != nil {
+		return nil, err
+	}
+
+	article, err := s.ArticleRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if article == nil {
+		return nil, fmt.Errorf("artikel dengan ID '%s' tidak ditemukan", id)
+	}
+
+	return article, nil
 }

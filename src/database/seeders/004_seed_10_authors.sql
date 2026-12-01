@@ -1,0 +1,31 @@
+
+CREATE TABLE IF NOT EXISTS authors (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS articles_kd7 (
+    id TEXT PRIMARY KEY,
+    author_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT fk_articles_author
+        FOREIGN KEY (author_id)
+        REFERENCES authors(id)
+);
+
+INSERT INTO authors (id, name)
+VALUES
+    ('a1000000-0000-4000-8000-000000000001', 'Budi Santoso'),
+    ('a1000000-0000-4000-8000-000000000002', 'Budi Santoso'),
+    ('a1000000-0000-4000-8000-000000000003', 'Siti Aminah'),
+    ('a1000000-0000-4000-8000-000000000004', 'Andi Wijaya'),
+    ('a1000000-0000-4000-8000-000000000005', 'Rina Putri'),
+    ('a1000000-0000-4000-8000-000000000006', 'Dedi Saputra'),
+    ('a1000000-0000-4000-8000-000000000007', 'Agus Setiawan'),
+    ('a1000000-0000-4000-8000-000000000008', 'Maya Sari'),
+    ('a1000000-0000-4000-8000-000000000009', 'Fajar Nugraha'),
+    ('a1000000-0000-4000-8000-000000000010', 'Dewi Lestari')
+ON CONFLICT (id) DO NOTHING;

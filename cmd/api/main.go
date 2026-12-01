@@ -23,12 +23,12 @@ func main() {
 	// Connect PostgreSQL
 	db, err := config.ConnectDB()
 	if err != nil {
-		log.Printf("Database connection failed: %v", err)
-	} else {
-		defer db.Close()
-		log.Println("PostgreSQL connected successfully")
+		log.Fatalf("Database connection failed: %v", err)
 	}
 
+	defer db.Close()
+
+	log.Println("PostgreSQL connected successfully")
 	// Initialize Gin
 	router := gin.New()
 

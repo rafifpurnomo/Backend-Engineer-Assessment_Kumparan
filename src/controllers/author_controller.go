@@ -17,20 +17,11 @@ func NewAuthorController(authorService *services.AuthorService) *AuthorControlle
 	}
 }
 
-// GET By Name /authors
-func (ctrl *AuthorController) GetAuthorIDByName(c *gin.Context) {
-	name := c.Query("name")
-	if name == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"status":  "error",
-			"message": "Nama author wajib diisi",
-		})
-		return
-	}
-
-	authorID, err := ctrl.AuthorService.GetAuthorIDByName(c.Request.Context(), name)
+// Get All
+func (ctrl *AuthorController) GetAuthors(c *gin.Context) {
+	authors, err := ctrl.AuthorService.GetAllAuthors(c.Request.Context())
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
+		c.JSON(http.StatusInternalServerError, gin.H{
 			"status":  "error",
 			"message": err.Error(),
 		})
@@ -39,7 +30,29 @@ func (ctrl *AuthorController) GetAuthorIDByName(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"status":  "success",
-		"message": "ID author berhasil didapatkan",
-		"data":    authorID,
+		"message": "Data authors berhasil diambil",
+		"data":    authors,
+	})
+}
+
+func (ctrl *AuthorController) GetAuthorByID(c *gin.Context) {
+	id := c.Param("id")
+
+	author, err := ctrl.AuthorService.GetAuthorID(
+		c.Request.Context(),
+		id,
+	)
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"status":  "error",
+			"message": "Gagal mengambil data author",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"status": "success",
+		"data":   author,
 	})
 }

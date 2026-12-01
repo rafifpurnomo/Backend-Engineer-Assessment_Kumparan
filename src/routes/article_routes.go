@@ -12,6 +12,8 @@ func ArticleRoutes(router *gin.Engine, articleController *controllers.ArticleCon
 	{
 		articles.POST("", articleController.CreateArticle)
 		articles.GET("", articleController.GetArticles)
+		articles.GET("/:id", articleController.GetArticleByID)
+		articles.PUT("/:id", articleController.UpdateArticle)
 	}
 
 }

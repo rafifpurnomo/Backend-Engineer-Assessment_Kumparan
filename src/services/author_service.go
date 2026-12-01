@@ -1,6 +1,7 @@
 package services
 
 import (
+	"articlesvc-kd7/src/models"
 	"articlesvc-kd7/src/repo"
 	"context"
 	"fmt"
@@ -14,6 +15,18 @@ func NewAuthorService(authorRepo *repo.AuthorRepository) *AuthorService {
 	return &AuthorService{
 		AuthorRepo: authorRepo,
 	}
+}
+
+func (s *AuthorService) GetAllAuthors(
+	ctx context.Context,
+) ([]models.Author, error) {
+
+	authors, err := s.AuthorRepo.GetAll(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("gagal mengambil data authors: %w", err)
+	}
+
+	return authors, nil
 }
 
 // new author
@@ -30,21 +43,17 @@ func (s *AuthorService) CreateAuthor(ctx context.Context, name string) (string, 
 	return authorID, nil
 }
 
-// Get by Name
-func (s *AuthorService) GetAuthorIDByName(ctx context.Context, name string) (string, error) {
-	if name == "" {
-		return "", fmt.Errorf("nama author tidak boleh kosong")
+// Get by id
+func (s *AuthorService) GetAuthorID(ctx context.Context, id string) (*models.Author, error) {
+	if id == "" {
+		return nil, fmt.Errorf("ID author tidak boleh kosong")
 	}
 
-	author, err := s.AuthorRepo.GetByName(ctx, name)
+	author, err := s.AuthorRepo.GetByID(ctx, id)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
-	if author.ID == "" {
-		return "", err
-	}
-
-	return author.ID, nil
+	return author, nil
 
 }
