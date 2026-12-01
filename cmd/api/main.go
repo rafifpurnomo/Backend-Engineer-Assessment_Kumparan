@@ -2,13 +2,16 @@ package main
 
 import (
 	"log"
-	"net/http"
 	"os"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 
 	"articlesvc-kd7/src/config"
+	"articlesvc-kd7/src/controllers"
+	"articlesvc-kd7/src/repo"
+	"articlesvc-kd7/src/routes"
+	"articlesvc-kd7/src/services"
 )
 
 func main() {
@@ -33,32 +36,22 @@ func main() {
 	router.Use(gin.Logger())
 	router.Use(gin.Recovery())
 
-	// Health check
-	router.GET("/health", func(c *gin.Context) {
-		if db == nil {
-			c.JSON(http.StatusServiceUnavailable, gin.H{
-				"status":  "error",
-				"message": "Database connection is not initialized",
-			})
-			return
-		}
+	// Repositories
+	authorRepo := repo.NewAuthorRepository(db)
+	articleRepo := repo.NewArticleRepository(db)
 
-		if err := db.Ping(); err != nil {
-			c.JSON(http.StatusServiceUnavailable, gin.H{
-				"status":  "error",
-				"message": err.Error(),
-			})
-			return
-		}
+	// Services
+	authorService := services.NewAuthorService(authorRepo)
+	articleService := services.NewArticleService(articleRepo, authorRepo)
 
-		c.JSON(http.StatusOK, gin.H{
-			"status": "success",
-			"message": gin.H{
-				"Database": "PostgreSQL connection is healthy",
-				"API":      "Article Service is running",
-			},
-		})
-	})
+	// Controllers
+	articleController := controllers.NewArticleController(articleService)
+	authorController := controllers.NewAuthorController(authorService)
+
+	// Routes
+	routes.HealthRoutes(router, db)
+	routes.ArticleRoutes(router, articleController)
+	routes.AuthorRoutes(router, authorController)
 
 	// Start server
 	port := os.Getenv("APP_PORT")
