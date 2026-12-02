@@ -202,7 +202,7 @@ The benchmark covers:
 
 Detailed SQL queries, execution plans, benchmark analysis, and screenshots are available in:
 
-**[Database Testing & Benchmark Documentation](docs/README.md)**
+**[Database Testing & Benchmark Documentation](docs/benchmark/README.md)**
 
 ## 12. AI Usage & Session References
 
