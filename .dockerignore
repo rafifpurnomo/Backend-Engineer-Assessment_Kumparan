@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+.gitignore
+.air.toml
+README.md
+docs/
+tmp/
+bin/
+coverage.out
+vendor/
+**/*_test.go
+src/database/seeders/
